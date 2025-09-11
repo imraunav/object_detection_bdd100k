@@ -68,16 +68,20 @@ accelerate launch -m models.rtdetr.train \
 
 Generate predictions on the validation set and save results as JSON:
 ```bash
-accelerate launch -m models.rtdetr.infer \ --model_name_or_path rt_detr_ckpt/rtdetr_v2_r18vd \ --dataset_root </path/to/assignment_bdd_data/> \
---image_square_size 640 \
---output_dir infer_jsons/ \ 
+accelerate launch -m models.rtdetr.infer \ 
+    --model_name_or_path rt_detr_ckpt/rtdetr_v2_r18vd \ 
+    --dataset_root </path/to/assignment_bdd_data/> \
+    --image_square_size 640 \
+    --output_dir infer_jsons/
 ```
 
 ## Evaluate Predictions
 
 Evaluate and compute metrics:
 ```bash
-python -m models.rtdetr.eval_json --pred_json_path infer_jsons/predictions.json --target_json_path infer_jsons/targets.json
+python -m models.rtdetr.eval_json \
+    --pred_json_path infer_jsons/predictions.json \
+    --target_json_path infer_jsons/targets.json
 ```
 ---
 ## Dashboard
