@@ -1,0 +1,7 @@
+streamlit
+seaborn
+pandas
+Pillow
+altair
+opencv_contrib_python
+albumentations

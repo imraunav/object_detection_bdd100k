@@ -1,13 +1,13 @@
 torch
 torchvision
-opencv_contrib_python
 jupyterlab
 timm
 tqdm
 matplotlib
-seaborn
-pandas
 transformers
 accelerate
-albumentations
-torchmetrics
+torchmetrics[detection]
+datasets
+tensorboard
+torch-tb-profiler
+-r dashboard/requirements.txt

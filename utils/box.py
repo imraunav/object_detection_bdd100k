@@ -13,14 +13,17 @@ Example:
 
 import hashlib
 from dataclasses import dataclass
-from typing import Tuple, Optional
+from typing import Optional, Tuple
 
 import cv2
 from numpy._typing import NDArray
 
 
 def class_to_color(category: str) -> Tuple[int, int, int]:
-    """Use hash -> RGB"""
+    """Use hash -> RGB
+
+    Useful for unique colors per class label
+    """
     h = int(hashlib.sha1(category.encode("utf-8")).hexdigest(), 16)
     return (h % 256, (h >> 8) % 256, (h >> 16) % 256)
 
@@ -31,7 +34,7 @@ class Box:
 
     Attributes:
         category (str): The object category/class name.
-        x1 (float): Left (minimum x) coordinate of the box.
+        x1 (float): min (minimum x) coordinate of the box.
         y1 (float): Top (minimum y) coordinate of the box.
         x2 (float): Right (maximum x) coordinate of the box.
         y2 (float): Bottom (maximum y) coordinate of the box.
@@ -46,7 +49,7 @@ class Box:
     truncated: Optional[bool] = None
 
     @property
-    def top_left(self) -> Tuple[int, int]:
+    def top_min(self) -> Tuple[int, int]:
         return (int(self.x1), int(self.y1))
 
     @property
@@ -101,8 +104,28 @@ class Box:
             cv2.LINE_AA,
         )
 
+    def to_coco(self) -> Tuple[float, float, float, float]:
+        """
+        Return the bbox as COCO format (x_min, y_min, width, height) in absolute coordinates
+
+        Returns:
+            tuple: Bounding boxes in COCO format (x_min, y_min, width, height)
+        """
+        w, h = self.width, self.height
+        return (self.x1, self.y1, w, h)
+
+    def to_pascal(self) -> Tuple[float, float, float, float]:
+        """
+        Return the bbox as absolute Pascal VOC format (x_min, y_min, x_max, y_max) in absolute coordinates
+
+        Returns:
+            tuple: Bounding boxes in Pascal VOC format (x_min, y_min, x_max, y_max)
+        """
+        return (self.x1, self.y1, self.x2, self.y2)
+
 
 def draw_transparent_box(img: NDArray, box: Box, color=(0, 255, 0), alpha=0.3):
+    """Draw transparent box instead of just bounding box"""
     overlay = img.copy()
     x1, y1, x2, y2 = map(int, [box.x1, box.y1, box.x2, box.y2])
     cv2.rectangle(overlay, (x1, y1), (x2, y2), color, -1)  # filled box
