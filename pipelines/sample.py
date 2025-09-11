@@ -3,9 +3,10 @@ from typing import List, Dict, Any
 from argparse import ArgumentParser
 import numpy as np
 
+
 def sample_bdd100k(json_path: str) -> List[Dict[str, Any]]:
     """
-    Sample one image for each of the specified categories from the BDD100K 
+    Sample one image for each of the specified categories from the BDD100K
     validation labels JSON. The returned samples retain their original JSON structure.
 
     Args:
@@ -22,20 +23,24 @@ def sample_bdd100k(json_path: str) -> List[Dict[str, Any]]:
         "crowded": lambda x: len(x.get("labels", [])) > 60,
         "snowy": lambda x: x.get("attributes", {}).get("weather") == "snowy",
         "overcast": lambda x: x.get("attributes", {}).get("weather") == "overcast",
-        "partly_cloudy": lambda x: x.get("attributes", {}).get("weather") == "partly cloudy",
+        "partly_cloudy": lambda x: x.get("attributes", {}).get("weather")
+        == "partly cloudy",
         "foggy": lambda x: x.get("attributes", {}).get("weather") == "foggy",
         "clear": lambda x: x.get("attributes", {}).get("weather") == "clear",
         "rainy": lambda x: x.get("attributes", {}).get("weather") == "rainy",
-        "undefined_weather": lambda x: x.get("attributes", {}).get("weather") == "undefined",
+        "undefined_weather": lambda x: x.get("attributes", {}).get("weather")
+        == "undefined",
         "night": lambda x: x.get("attributes", {}).get("timeofday") == "night",
         "daytime": lambda x: x.get("attributes", {}).get("timeofday") == "daytime",
         "dawn_dusk": lambda x: x.get("attributes", {}).get("timeofday") == "dawn/dusk",
-        "undefined_time": lambda x: x.get("attributes", {}).get("timeofday") == "undefined",
+        "undefined_time": lambda x: x.get("attributes", {}).get("timeofday")
+        == "undefined",
         "city": lambda x: x.get("attributes", {}).get("scene") == "city street",
         "highway": lambda x: x.get("attributes", {}).get("scene") == "highway",
         "residential": lambda x: x.get("attributes", {}).get("scene") == "residential",
         "parking_lot": lambda x: x.get("attributes", {}).get("scene") == "parking lot",
-        "undefined_scene": lambda x: x.get("attributes", {}).get("scene") == "undefined",
+        "undefined_scene": lambda x: x.get("attributes", {}).get("scene")
+        == "undefined",
         "tunnel": lambda x: x.get("attributes", {}).get("scene") == "tunnel",
         "gas_station": lambda x: x.get("attributes", {}).get("scene") == "gas stations",
     }
@@ -57,14 +62,22 @@ def sample_bdd100k(json_path: str) -> List[Dict[str, Any]]:
     data = list(data.values())
     return data
 
+
 def get_args():
     parser = ArgumentParser()
-    parser.add_argument("--json_true", type=str, help="Path to the BDD json for sampling")
-    parser.add_argument("--json_detection", type=str, help="Path to the predictions produced by the model")
+    parser.add_argument(
+        "--json_true", type=str, help="Path to the BDD json for sampling"
+    )
+    parser.add_argument(
+        "--json_detection",
+        type=str,
+        help="Path to the predictions produced by the model",
+    )
     parser.add_argument("--output_name", type=str, help="Output file name")
     return parser.parse_args()
 
-def correct_yscale(boxes, scale_factor=1280.0/720.0):
+
+def correct_yscale(boxes, scale_factor=1280.0 / 720.0):
     """Scale to correct the small bug in detection pipeline"""
     boxes_np = np.array(boxes)
     boxes_np[:, 1] *= scale_factor
@@ -73,10 +86,10 @@ def correct_yscale(boxes, scale_factor=1280.0/720.0):
 
 
 def find_preds(json_detection, samples):
-    # all the filenames 
+    # all the filenames
     names = set([s["name"] for s in samples])
 
-    # find the predictions for the names 
+    # find the predictions for the names
     with open(json_detection, "r") as f:
         preds = json.load(f)
 

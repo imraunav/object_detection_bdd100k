@@ -3,7 +3,9 @@ import streamlit as st
 from dashboard.frontend import ui_data, ui_perf, ui_vis
 
 # --- Dataset selection ---
-train_path = "/data/bdd100k_labels_release/bdd100k/labels/bdd100k_labels_images_train.json"
+train_path = (
+    "/data/bdd100k_labels_release/bdd100k/labels/bdd100k_labels_images_train.json"
+)
 val_path = "/data/bdd100k_labels_release/bdd100k/labels/bdd100k_labels_images_val.json"
 
 st.set_page_config(layout="wide")

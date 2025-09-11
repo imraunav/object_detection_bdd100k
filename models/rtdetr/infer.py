@@ -203,8 +203,7 @@ def main():
             boxes = convert_bbox_yolo_to_pascal(label["boxes"], label["orig_size"])  # type: ignore
             labels = label["class_labels"]  # type: ignore
             name = manager.get_name(label["image_id"].item())
-            target.append({"boxes": boxes, "labels": labels, "name":name})
-
+            target.append({"boxes": boxes, "labels": labels, "name": name})
 
         for pred, label in zip(predictions, batch["labels"]):
             pred["name"] = manager.get_name(label["image_id"].item())  # type: ignore

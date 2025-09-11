@@ -22,7 +22,10 @@ def tensor_to_serializable(objects):
     if isinstance(objects, Tensor):
         return objects.cpu().tolist()  # convert tensor → list
     elif isinstance(objects, Mapping):
-        return {tensor_to_serializable(k): tensor_to_serializable(v) for k, v in objects.items()}
+        return {
+            tensor_to_serializable(k): tensor_to_serializable(v)
+            for k, v in objects.items()
+        }
     elif isinstance(objects, (list, tuple)):
         return type(objects)([tensor_to_serializable(v) for v in objects])
     elif isinstance(objects, (np.ndarray, str, int, float, bool)):

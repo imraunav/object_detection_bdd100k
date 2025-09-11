@@ -120,6 +120,7 @@ class BDD100KDatasetConfig:
 
 class BDD100KDataset(Dataset):
     """Torch dataset subclass for BDD100K"""
+
     def __init__(
         self,
         config: BDD100KDatasetConfig,
@@ -217,23 +218,23 @@ class BDD100KDataset(Dataset):
 
 
 def bdd100k_dataset(
-        config: BDD100KDatasetConfig, 
-        return_manager: bool = False,
-    ) -> Union[datasets.Dataset, Tuple[datasets.Dataset, BDD100KJsonManager]]:
+    config: BDD100KDatasetConfig,
+    return_manager: bool = False,
+) -> Union[datasets.Dataset, Tuple[datasets.Dataset, BDD100KJsonManager]]:
     """
     Build a Hugging Face `datasets.Dataset` for the BDD100K object detection dataset.
 
     This function parses the BDD100K JSON annotations using `BDD100KJsonManager`,
-    converts bounding boxes to COCO format (`[x_min, y_min, width, height]`), 
-    and creates a Hugging Face dataset with features for images, categories, 
+    converts bounding boxes to COCO format (`[x_min, y_min, width, height]`),
+    and creates a Hugging Face dataset with features for images, categories,
     bounding boxes, and areas.
 
     Args:
-        config (BDD100KDatasetConfig): 
-            Configuration object containing paths to the image directory and 
+        config (BDD100KDatasetConfig):
+            Configuration object containing paths to the image directory and
             annotation JSON file.
-        return_manager (bool, optional): 
-            If `True`, also returns the `BDD100KJsonManager` instance used 
+        return_manager (bool, optional):
+            If `True`, also returns the `BDD100KJsonManager` instance used
             to load annotations. Defaults to `False`.
 
     Returns:
@@ -245,7 +246,7 @@ def bdd100k_dataset(
                     - `"category"` (List[int]): List of category IDs for objects.
                     - `"bbox"` (List[List[float]]): Bounding boxes in COCO format.
                     - `"area"` (List[float]): Area of each bounding box.
-            
+
             - If `return_manager=True`: a tuple `(dataset, manager)` where
               `manager` is the `BDD100KJsonManager` used for reading annotations.
 

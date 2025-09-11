@@ -67,6 +67,7 @@ def convert_bbox_yolo_to_pascal(
 
     return boxes
 
+
 # def convert_bbox_coco_to_pascal(
 #     boxes: torch.Tensor, image_size: tuple[int, int]
 # ) -> torch.Tensor:
@@ -81,7 +82,7 @@ def convert_bbox_yolo_to_pascal(
 #     Returns:
 #         torch.Tensor: Bounding boxes in Pascal VOC format (x_min, y_min, x_max, y_max)
 #     """
-#     device = boxes.device  
+#     device = boxes.device
 
 #     print(boxes.shape)
 #     boxes[:, 2:] += boxes[:, :2]

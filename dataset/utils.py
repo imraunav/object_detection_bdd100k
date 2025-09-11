@@ -57,5 +57,3 @@ def collate_fn(
     if "pixel_mask" in batch[0]:
         data["pixel_mask"] = torch.stack([x["pixel_mask"] for x in batch])
     return data
-
-

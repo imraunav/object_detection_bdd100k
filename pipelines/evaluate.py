@@ -19,39 +19,39 @@ def evaluation_loop(
     id2label: Mapping[int, str],
 ) -> dict:
     """
-    Run evaluation on an object detection model using a dataloader and return 
+    Run evaluation on an object detection model using a dataloader and return
     mAP/mAR metrics.
 
-    This function performs inference over the given dataloader, post-processes 
-    predictions into Pascal VOC (xyxy) format, converts ground truth boxes 
-    into the same format, and computes standard object detection metrics 
-    (mean average precision and mean average recall) using 
+    This function performs inference over the given dataloader, post-processes
+    predictions into Pascal VOC (xyxy) format, converts ground truth boxes
+    into the same format, and computes standard object detection metrics
+    (mean average precision and mean average recall) using
     `torchmetrics.detection.MeanAveragePrecision`.
 
     Args:
-        model (torch.nn.Module): 
+        model (torch.nn.Module):
             The object detection model to evaluate.
-        image_processor (AutoImageProcessor): 
-            Processor used to post-process model outputs and convert bounding 
+        image_processor (AutoImageProcessor):
+            Processor used to post-process model outputs and convert bounding
             boxes into the required format.
-        accelerator (Accelerator): 
+        accelerator (Accelerator):
             Hugging Face Accelerate utility for distributed evaluation.
-        dataloader (DataLoader): 
+        dataloader (DataLoader):
             Dataloader providing batches of images and ground truth labels.
-        id2label (Mapping[int, str]): 
+        id2label (Mapping[int, str]):
             Mapping from class indices to human-readable class names.
 
     Returns:
-        dict: 
+        dict:
             Dictionary of evaluation metrics including:
-            
+
             - `"map"`: Mean Average Precision across IoU thresholds.
             - `"map_50"`: mAP at IoU=0.5.
             - `"map_75"`: mAP at IoU=0.75.
             - `"mar_100"`: Mean Average Recall with 100 detections.
             - `"map_<class_name>"`: Per-class mAP.
             - `"mar_100_<class_name>"`: Per-class mAR.
-            
+
             All values are rounded to 4 decimal places.
     """
     model.eval()
@@ -71,7 +71,7 @@ def evaluation_loop(
         image_size = torch.stack(
             [example["orig_size"] for example in batch["labels"]], dim=0
         )
-        
+
         predictions = image_processor.post_process_object_detection(  # type: ignore
             outputs, threshold=0.0, target_sizes=image_size
         )
