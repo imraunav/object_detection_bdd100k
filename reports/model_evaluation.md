@@ -29,14 +29,14 @@ The Precison-Recall curve at shows that the model has very bad recall across sig
 
 Making the decisions stricter shows the same result. 
 
-Inference: The model is very underconfidence, confidence scores are low for object recognised or even localised.
+Inference: The model is very underconfident.Confidence scores are either low for object recognised or poorly localised.
 
 ---
 
-Yellow bbox: Predicted
-Green bbox: Ground truth
-Red bbox: False positive
-White bbox: False negetive
+- Yellow bbox: Predicted
+- Green bbox: Ground truth
+- Red bbox: False positive
+- White bbox: False negetive
 
 ![Night](assets/night.png)
 
@@ -60,3 +60,12 @@ In a crowded scene, the model gives a log of predictions but the labels are inco
 <!-- The model is underperforming, particularly on small, occluded, and rare-class objects. While it handles medium and large objects moderately well, its overall object recognition and confidence are weak, especially in challenging or crowded scenarios. -->
 
 The RT-DETRv2 model with ResNet18 was trained for 10 epochs on COCO-pretrained weights. On the validation set, it got mAP@[0.5:0.95] of 0.209, doing okay on medium and large objects but badly on small ones. Class-wise performance shows it struggles with rare classes. Precision-recall curves show low recall and low confidence, meaning it often misses objects or predicts wrong. In sample images, it can detect single objects at night, but misses occluded objects in normal scenes and makes lots of false positives in crowded scenes. Overall, the model is underperforming and not very reliable for hard cases.
+
+---
+## Suggested improvements
+
+- Scaling the model size may help. Using ResNet34/50 or pretrained DINO as backbone may help.
+- Identifying optimimal parameters for the model by observing the loss landscape behavious. This should tell us how well the model optimizes. 
+- DETRs are notorious for slow convergence. Training longer may help as well.
+- For long tailed classes, **stratified sampling** on the batch can be done, ensuring all classes present in single batch. 
+- Curriculam learning can also help given the variety of samples in the set.
