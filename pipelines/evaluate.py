@@ -8,7 +8,7 @@ from tqdm.auto import tqdm
 from transformers import AutoImageProcessor
 
 from utils.common import nested_to_cpu
-from utils.detection import convert_bbox_yolo_to_pascal
+from utils.detection import convert_bbox_yolo_to_pascal, padded_square_size
 
 
 def evaluation_loop(
@@ -68,8 +68,9 @@ def evaluation_loop(
         # 1. Collect predicted boxes, classes, scores
         # image_processor convert boxes from YOLO format to Pascal VOC format
         # ([x_min, y_min, x_max, y_max] in absolute coordinates)
-        image_size = torch.stack(
-            [example["orig_size"] for example in batch["labels"]], dim=0
+        # Boxes are normalized w.r.t. the padded square, so rescale with (L, L)
+        image_size = padded_square_size(
+            torch.stack([example["orig_size"] for example in batch["labels"]], dim=0)
         )
 
         predictions = image_processor.post_process_object_detection(  # type: ignore
@@ -82,7 +83,9 @@ def evaluation_loop(
         target = []
         for label in batch["labels"]:
             # label = nested_to_cpu(label)
-            boxes = convert_bbox_yolo_to_pascal(label["boxes"], label["orig_size"])  # type: ignore
+            boxes = convert_bbox_yolo_to_pascal(
+                label["boxes"], padded_square_size(label["orig_size"])
+            )  # type: ignore
             labels = label["class_labels"]  # type: ignore
             target.append({"boxes": boxes, "labels": labels})
 

@@ -1,7 +1,6 @@
 import json
 from typing import List, Dict, Any
 from argparse import ArgumentParser
-import numpy as np
 
 
 def sample_bdd100k(json_path: str) -> List[Dict[str, Any]]:
@@ -77,14 +76,6 @@ def get_args():
     return parser.parse_args()
 
 
-def correct_yscale(boxes, scale_factor=1280.0 / 720.0):
-    """Scale to correct the small bug in detection pipeline"""
-    boxes_np = np.array(boxes)
-    boxes_np[:, 1] *= scale_factor
-    boxes_np[:, 3] *= scale_factor
-    return boxes_np.tolist()
-
-
 def find_preds(json_detection, samples):
     # all the filenames
     names = set([s["name"] for s in samples])
@@ -96,7 +87,6 @@ def find_preds(json_detection, samples):
     pred_samples = []
     for pred in preds:
         if pred["name"] in names:
-            pred["boxes"] = correct_yscale(pred["boxes"])
             pred_samples.append(pred)
             names.discard(pred["name"])
         if len(names) == 0:
