@@ -27,8 +27,7 @@ from transformers import AutoConfig, AutoImageProcessor, AutoModelForObjectDetec
 from dataset.bdd100k import BDD100KDatasetConfig, bdd100k_dataset, bdd100k_idmaps
 from dataset.utils import augment_and_transform_batch, collate_fn
 from utils.common import nested_to_cpu, tensor_to_serializable
-from utils.detection import convert_bbox_yolo_to_pascal
-from torchmetrics.detection.mean_ap import MeanAveragePrecision
+from utils.detection import convert_bbox_yolo_to_pascal, padded_square_size
 
 
 logging.basicConfig(level=logging.INFO)
@@ -189,8 +188,9 @@ def main():
         with torch.no_grad():
             outputs = model(**batch)
 
-        image_size = torch.stack(
-            [example["orig_size"] for example in batch["labels"]], dim=0
+        # Boxes are normalized w.r.t. the padded square, so rescale with (L, L)
+        image_size = padded_square_size(
+            torch.stack([example["orig_size"] for example in batch["labels"]], dim=0)
         )
         predictions = image_processor.post_process_object_detection(  # type: ignore
             outputs, threshold=0.0, target_sizes=image_size
@@ -200,7 +200,9 @@ def main():
         target = []
         for label in batch["labels"]:
             # label = nested_to_cpu(label)
-            boxes = convert_bbox_yolo_to_pascal(label["boxes"], label["orig_size"])  # type: ignore
+            boxes = convert_bbox_yolo_to_pascal(
+                label["boxes"], padded_square_size(label["orig_size"])
+            )  # type: ignore
             labels = label["class_labels"]  # type: ignore
             name = manager.get_name(label["image_id"].item())
             target.append({"boxes": boxes, "labels": labels, "name": name})
@@ -211,26 +213,8 @@ def main():
         all_predictions.extend(predictions)  # type: ignore
         all_targets.extend(target)
 
-    # After loop finishes
-    # debug, see on a smaller set
-    metric.update(all_predictions[:2], all_targets[:2])
-    metrics = metric.compute()
     all_predictions = nested_to_cpu(all_predictions)
     all_targets = nested_to_cpu(all_targets)
-    # Replace list of per class metrics with separate metric for each class
-    classes = metrics.pop("classes")
-    map_per_class = metrics.pop("map_per_class")
-    mar_100_per_class = metrics.pop("mar_100_per_class")
-    for class_id, class_map, class_mar in zip(
-        classes, map_per_class, mar_100_per_class
-    ):
-        class_name = id2label[class_id.item()]
-        metrics[f"map_{class_name}"] = class_map
-        metrics[f"mar_100_{class_name}"] = class_mar
-
-    # Convert metrics to float
-    metrics = {k: round(v.item(), 4) for k, v in metrics.items()}
-    accelerator.print(metrics)
 
     # After loop finishes
     logger.info("Gathering object to main process")

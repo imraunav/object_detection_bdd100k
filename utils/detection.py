@@ -42,6 +42,24 @@ def format_image_annotations_as_coco(
     }
 
 
+def padded_square_size(orig_size: torch.Tensor) -> torch.Tensor:
+    """Return the (L, L) size of the padded square canvas in original pixels.
+
+    The image processor resizes the longest side to `image_square_size` and pads
+    bottom/right to a square, so model outputs and processed GT boxes are
+    normalized w.r.t. that padded square, not the original (h, w). Rescaling with
+    (L, L), L = max(h, w), maps them back to original image pixels.
+
+    Args:
+        orig_size (torch.Tensor): (h, w) or a batch of shape (B, 2).
+
+    Returns:
+        torch.Tensor: same shape as `orig_size`, with both entries set to max(h, w).
+    """
+    longest = orig_size.max(dim=-1, keepdim=True).values
+    return longest.expand_as(orig_size).clone()
+
+
 # Copied from examples/pytorch/object-detection/run_object_detection.convert_bbox_yolo_to_pascal
 def convert_bbox_yolo_to_pascal(
     boxes: torch.Tensor, image_size: tuple[int, int]

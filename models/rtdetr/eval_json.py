@@ -93,6 +93,12 @@ def parse_args():
     parser = ArgumentParser()
     parser.add_argument("--preds_json_path", type=str, help="Path to prediction.json")
     parser.add_argument("--target_json_path", type=str, help="Path to targets.json")
+    parser.add_argument(
+        "--device",
+        type=str,
+        default="cuda" if torch.cuda.is_available() else "cpu",
+        help="Device for metric computation (default: cuda if available, else cpu)",
+    )
     args = parser.parse_args()
     return args
 
@@ -101,11 +107,11 @@ def main():
     args = parse_args()
     preds = load_json_to_torch(
         args.preds_json_path,
-        device="cuda:1",
+        device=args.device,
     )
     targets = load_json_to_torch(
         args.target_json_path,
-        device="cuda:1",
+        device=args.device,
     )
     # simple index sanitization
     preds, targets = match_preds_targets_idx(preds, targets)

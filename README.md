@@ -68,8 +68,8 @@ accelerate launch -m models.rtdetr.train \
 
 Generate predictions on the validation set and save results as JSON:
 ```bash
-accelerate launch -m models.rtdetr.infer \ 
-    --model_name_or_path rt_detr_ckpt/rtdetr_v2_r18vd \ 
+accelerate launch -m models.rtdetr.infer \
+    --model_name_or_path rt_detr_ckpt/rtdetr_v2_r18vd \
     --dataset_root </path/to/assignment_bdd_data/> \
     --image_square_size 640 \
     --output_dir infer_jsons/
@@ -80,7 +80,7 @@ accelerate launch -m models.rtdetr.infer \
 Evaluate and compute metrics:
 ```bash
 python -m models.rtdetr.eval_json \
-    --pred_json_path infer_jsons/predictions.json \
+    --preds_json_path infer_jsons/predictions.json \
     --target_json_path infer_jsons/targets.json
 ```
 ---
@@ -105,6 +105,4 @@ docker run -p 8501:8501 -v ./:/app -v </path/to/assignment_data_bdd/>:/data dash
 > [!CAUTION]
 > **Disclaimer**
 > - This project is provided *as is* without any warranties or gurantees.
-> - Also there is a bug in computing the metrics table using `TorchMetrics`. 
-> The Ground Truth Validation json loading gives incorrect result. Since I'm doing this task within a span of 1 week I am saving the targets from the dataloader during inference call seems to be a workaround for now will debug later.
-> - The y-coorinates are scaled for some reason by `0.55` after the `image_processor.post_process_detection()`. Is handled by `pipelines.sample` for the dashboard. Rest of the calculations work without problems since they are computed at the same scale space (both the target coordignates and the prediction coordinates go through the same pipeline). 
+> - Box coordinates were previously rescaled with the original `(h, w)` after `post_process_object_detection()`, while the model and processed targets are normalized to the *padded square* canvas. This squashed all y-coordinates by `720/1280 = 0.5625` and made predictions inconsistent with the ground-truth JSON. This is fixed (boxes are now rescaled with `(max(h, w), max(h, w))`, see `utils.detection.padded_square_size`); metrics/dashboard artifacts produced before the fix (notably `map_small/medium/large`) should be regenerated.
